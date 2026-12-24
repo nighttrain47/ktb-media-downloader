@@ -118,9 +118,6 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--ux-page);color:var
 .pl-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:620}
 .pl-row small{color:var(--ux-ink-3);font-variant-numeric:tabular-nums;flex:none}
 
-/* Footer note */
-.app-foot{font-size:11.5px;color:var(--ux-ink-3);text-align:center;padding-top:4px}
-
 /* Responsive */
 @media (max-width:860px){
   .workspace-grid{grid-template-columns:1fr}
