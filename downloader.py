@@ -431,7 +431,7 @@ class ConfigStore:
         "cookies_browser": "firefox",
         "cookies_profile": "",
         "theme": "light",
-        "lang": "vi",
+        "lang": "",
     }
 
     def __init__(self, config_path: Path):
@@ -479,7 +479,7 @@ class ConfigStore:
                     continue
                 if key == "theme" and value not in ("light", "dark"):
                     continue
-                if key == "lang" and value not in ("en", "vi"):
+                if key == "lang" and value not in ("", "en", "vi"):
                     continue
                 if key in ("quality_index", "audio_bitrate_index", "sub_lang_index"):
                     try:

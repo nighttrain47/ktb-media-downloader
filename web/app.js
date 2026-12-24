@@ -14,7 +14,8 @@
     config: null,
     options: null,
     lastHealth: null,
-    lang: 'vi',
+    lang: 'en',
+    langChosen: false,
     cookieFile: { present: false, filename: '', count: 0, size: 0 },
     profiles: [],
     scanned: null,
@@ -193,12 +194,14 @@
     return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
   }
 
-  function applyLang(lang) {
-    state.lang = lang === 'en' ? 'en' : 'vi';
+  function applyLang(lang, saveLocal) {
+    state.lang = lang === 'vi' ? 'vi' : 'en';
     document.documentElement.lang = state.lang;
     var toggle = $('langToggle');
     if (toggle) {
-      toggle.textContent = state.lang.toUpperCase();
+      toggle.querySelectorAll('span[data-l]').forEach(function (sp) {
+        sp.classList.toggle('is-active', sp.getAttribute('data-l') === state.lang);
+      });
       toggle.title = state.lang === 'vi' ? 'Chuyển sang Tiếng Anh (EN)' : 'Switch to Vietnamese (VI)';
       toggle.setAttribute('aria-label', toggle.title);
     }
@@ -222,7 +225,10 @@
     if (typeof dirField !== 'undefined' && dirField) dirField.lift();
     if (state.lastHealth) renderHealth(state.lastHealth);
     if (state.tabGroups.format) renderQueue();
-    try { localStorage.setItem('ktb-lang', state.lang); } catch (_) {}
+    if (saveLocal !== false) {
+      state.langChosen = true;
+      try { localStorage.setItem('ktb-lang', state.lang); } catch (_) {}
+    }
   }
 
   function api(method, path, body) {
@@ -901,7 +907,7 @@
       cookies_browser: state.selects.browser.getValue() || 'firefox',
       cookies_profile: manualProf || selProf,
       theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
-      lang: state.lang,
+      lang: state.langChosen ? state.lang : '',
     };
   }
 
@@ -1185,7 +1191,7 @@
   var storedTheme = null, storedLang = null;
   try { storedTheme = localStorage.getItem('ktb-theme'); storedLang = localStorage.getItem('ktb-lang'); } catch (_) {}
   if (storedTheme) applyTheme(storedTheme);
-  if (storedLang) state.lang = storedLang === 'en' ? 'en' : 'vi';
+  if (storedLang === 'en' || storedLang === 'vi') { state.lang = storedLang; state.langChosen = true; }
 
   var urlField = initNotched('urlField', function (v) {
     return isValidHttpUrl(v) ? true : tr('url_invalid');
@@ -1215,7 +1221,17 @@
 
   // Wire buttons & shortcuts
   $('langToggle').addEventListener('click', function () {
-    applyLang(state.lang === 'vi' ? 'en' : 'vi');
+    applyLang(state.lang === 'vi' ? 'en' : 'vi', true);
+    persistConfig();
+  });
+  $('btnPickEn').addEventListener('click', function () {
+    applyLang('en', true);
+    $('langModal').hidden = true;
+    persistConfig();
+  });
+  $('btnPickVi').addEventListener('click', function () {
+    applyLang('vi', true);
+    $('langModal').hidden = true;
     persistConfig();
   });
   $('themeToggle').addEventListener('click', function () {
@@ -1339,8 +1355,12 @@
     renderHealth(healthData);
 
     if (!storedTheme && state.config.theme) applyTheme(state.config.theme);
-    if (!storedLang && state.config.lang) state.lang = state.config.lang === 'en' ? 'en' : 'vi';
-    applyLang(state.lang);
+    var chosenLang = (storedLang === 'en' || storedLang === 'vi') ? storedLang : ((state.config.lang === 'en' || state.config.lang === 'vi') ? state.config.lang : '');
+    if (chosenLang) {
+      applyLang(chosenLang, true);
+    } else {
+      applyLang('en', false);
+    }
     $('dirInput').value = state.config.save_path || '';
     dirField.lift();
     $('chkSubs').checked = !!state.config.chk_subs;
@@ -1368,7 +1388,11 @@
     state.tabGroups.cookies.setMode(state.config.cookies_mode || 'none', true);
     updateCookiePane(state.config.cookies_mode || 'none');
     loadBrowserProfiles(state.config.cookies_browser || 'firefox', state.config.cookies_profile || '');
-    applyLang(state.lang);
+    applyLang(chosenLang || 'en', !!chosenLang);
+    if (!chosenLang) {
+      $('langModal').hidden = false;
+      $('btnPickEn').focus({ preventScroll: true });
+    }
     connectSSE();
   }).catch(function (err) {
     showAlert('boot-err', 'err', 'Could not reach local backend', 'Restart KTB Media Downloader via run.bat.', err.message);

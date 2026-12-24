@@ -184,19 +184,22 @@ class TestConfigStoreAndManager(unittest.TestCase):
             store = dl.ConfigStore(cfg_path)
             defaults = store.load()
             self.assertEqual(defaults["cookies_mode"], "none")
+            self.assertEqual(defaults["lang"], "")
 
             saved = store.save({"cookies_mode": "browser", "cookies_browser": "firefox", "theme": "dark", "lang": "en", "unknown": 1})
             self.assertEqual(saved["cookies_mode"], "browser")
             self.assertEqual(saved["theme"], "dark")
             self.assertEqual(saved["lang"], "en")
             self.assertNotIn("unknown", saved)
+            saved_vi = store.save({"lang": "vi"})
+            self.assertEqual(saved_vi["lang"], "vi")
             saved_invalid_lang = store.save({"lang": "fr"})
-            self.assertEqual(saved_invalid_lang["lang"], "en")
+            self.assertEqual(saved_invalid_lang["lang"], "vi")
 
             cfg_path.write_text("{corrupt json!!!", encoding="utf-8")
             recovered = store.load()
             self.assertEqual(recovered["cookies_mode"], "none")
-            self.assertEqual(recovered["lang"], "vi")
+            self.assertEqual(recovered["lang"], "")
 
     def test_find_tool_prefers_local_bin(self):
         with tempfile.TemporaryDirectory() as td:

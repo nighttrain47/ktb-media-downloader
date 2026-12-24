@@ -36,7 +36,7 @@
           <div class="u238-pop" id="envPop" role="region" aria-label="Environment health" hidden></div>
         </div>
 
-        <button type="button" class="lang-btn" id="langToggle" aria-label="Switch language" title="Switch language (EN / VI)">EN</button>
+        <button type="button" class="lang-btn" id="langToggle" aria-label="Switch language" title="Switch language (EN / VI)"><span data-l="en">EN</span><span class="lang-sep">/</span><span data-l="vi">VI</span></button>
 
         <!-- Lucian UX/UI Prompt #219 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#219 -->
         <button type="button" class="u219-tg" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false">
@@ -277,6 +277,17 @@
         </section>
       </div>
     </main>
+  </div>
+
+  <!-- First-run Language Picker -->
+  <div class="modal-backdrop" id="langModal" hidden role="dialog" aria-modal="true" aria-labelledby="langModalTitle">
+    <div class="modal lang-modal">
+      <h2 id="langModalTitle">Choose Language · Chọn ngôn ngữ</h2>
+      <div class="lang-pick-grid">
+        <button type="button" class="btn btn-lg btn-primary" id="btnPickEn">English</button>
+        <button type="button" class="btn btn-lg btn-primary" id="btnPickVi">Tiếng Việt</button>
+      </div>
+    </div>
   </div>
 
   <!-- Batch URL Modal -->
