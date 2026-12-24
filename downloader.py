@@ -694,50 +694,6 @@ class DownloadManager:
             "formats_count": len(formats),
         }
 
-    def save_thumbnail(
-        self,
-        url: str,
-        save_dir: str = "",
-        ext: str = "jpg",
-        overwrite: bool = True,
-        cookie_override: dict[str, Any] | None = None,
-    ) -> str:
-        clean_url = validate_http_url(url)
-        cfg = self.config_store.load()
-        target_dir = (save_dir or cfg.get("save_path") or str(Path.home() / "Downloads")).strip()
-        cookie_opts = self.resolve_cookie_opts(cookie_override)
-        opts: dict[str, Any] = {
-            "quiet": True,
-            "no_warnings": True,
-            "skip_download": True,
-            **_default_ydl_runtime_opts(),
-            **cookie_opts,
-        }
-        try:
-            with self._ydl_factory(opts) as ydl:
-                info = ydl.extract_info(clean_url, download=False)
-        except Exception as exc:
-            raise RuntimeError(_strip_ansi(str(exc))) from exc
-
-        thumb_url = _pick_best_thumbnail_url(info)
-        if not thumb_url and isinstance((info or {}).get("entries"), list):
-            for entry in info["entries"]:
-                if isinstance(entry, dict) and _pick_best_thumbnail_url(entry):
-                    info = entry
-                    thumb_url = _pick_best_thumbnail_url(entry)
-                    break
-        if not thumb_url:
-            raise RuntimeError("No thumbnail available for this URL.")
-        saved = download_and_save_thumbnail(
-            thumb_url,
-            target_dir,
-            (info or {}).get("title") or "thumbnail",
-            ext=ext,
-            overwrite=overwrite,
-        )
-        self._emit_log("", f"[THUMB] Saved: {saved}")
-        return saved
-
     # ── Options builder ──
     def build_ydl_opts(self, params: dict[str, Any], cookie_opts: dict[str, Any]) -> dict[str, Any]:
         cfg = self.config_store.load()

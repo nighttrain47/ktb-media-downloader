@@ -41,7 +41,6 @@
       chip_time: 'TIME',
       chip_src: 'SRC',
       chip_views: 'VIEWS',
-      btn_save_thumb: 'Save thumb',
       params_title: 'Parameters',
       tab_video: 'Video',
       tab_audio: 'Audio',
@@ -121,7 +120,6 @@
       chip_time: 'THỜI LƯỢNG',
       chip_src: 'KÊNH',
       chip_views: 'LƯỢT XEM',
-      btn_save_thumb: 'Lưu ảnh bìa',
       params_title: 'Tùy chọn tải',
       tab_video: 'Video',
       tab_audio: 'Âm thanh',
@@ -1274,17 +1272,6 @@
         toast('ok', 'Playlist queued', selected.length + ' target(s) added');
       })
       .catch(function (err) { toast('err', 'Playlist enqueue failed', err.message); });
-  });
-
-  $('btnSaveThumb').addEventListener('click', function () {
-    var url = $('urlInput').value.trim();
-    if (!urlField.check(true)) return;
-    var p = currentParams();
-    api('POST', '/api/thumbnail/save', {
-      url: url, save_dir: p.save_path, ext: p.format_mode === 'thumb' ? p.container : 'jpg',
-      overwrite: p.chk_overwrite, cookies_mode: p.cookies_mode, cookies_browser: p.cookies_browser, cookies_profile: p.cookies_profile,
-    }).then(function (d) { toast('ok', 'Thumbnail saved', d.saved_path); })
-      .catch(function (e) { toast('err', 'Thumbnail failed', e.message); });
   });
 
   $('btnBrowse').addEventListener('click', function () {

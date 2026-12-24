@@ -293,22 +293,6 @@ class _RequestHandler(BaseHTTPRequestHandler):
                 self._send_json(result)
                 return
 
-            if path == "/api/thumbnail/save":
-                url = str(body.get("url") or "")
-                save_dir = str(body.get("save_dir") or "")
-                ext = str(body.get("ext") or "jpg")
-                overwrite = bool(body.get("overwrite", True))
-                override = {
-                    k: body[k]
-                    for k in ("cookies_mode", "cookies_browser", "cookies_profile")
-                    if k in body
-                }
-                saved = self.server.manager.save_thumbnail(
-                    url, save_dir=save_dir, ext=ext, overwrite=overwrite, cookie_override=override or None
-                )
-                self._send_json({"saved_path": saved})
-                return
-
             if path == "/api/queue":
                 params = body.get("params") if isinstance(body.get("params"), dict) else {}
                 start_now = bool(body.get("start_immediately", False))
