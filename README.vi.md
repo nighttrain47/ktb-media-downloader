@@ -7,7 +7,7 @@ Không cài thêm framework backend hay frontend — backend chỉ dùng thư vi
 
 ## Tính năng chính
 
-- **Tải Video, Âm thanh & Ảnh bìa (Thumbnail)** từ YouTube, playlist, X (Twitter), TikTok, Instagram và 1000+ trang web được `yt-dlp` hỗ trợ.
+- **Tải Video, Âm thanh, Phụ đề (SRT) & Ảnh bìa** từ YouTube, playlist, X (Twitter), TikTok, Instagram và 1000+ trang web được `yt-dlp` hỗ trợ.
 - **Nhập hàng loạt (Batch) & Chọn bài từ Playlist**: dán nhiều link cùng lúc hoặc chọn lọc từng video trong playlist.
 - **Cookies nâng cao (Video hội viên / Giới hạn tuổi)**:
   - `Không` (ẩn danh)

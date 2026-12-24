@@ -141,4 +141,5 @@ html,body{margin:0;padding:0;min-height:100%;background:var(--ux-page);color:var
   .q-item{flex-wrap:wrap}
   .q-thumb{width:52px;height:36px}
   .q-actions{margin-left:auto}
+  .u416-tab{padding:0 6px;font-size:12px}
 }

@@ -45,7 +45,11 @@
       params_title: 'Parameters',
       tab_video: 'Video',
       tab_audio: 'Audio',
+      tab_subs: 'Subtitles',
       tab_thumb: 'Thumbnail',
+      sub_placeholder: '— Select language —',
+      sub_only_quality: 'Subtitles only',
+      sub_pick_err: 'Please select a subtitle language',
       lbl_quality: 'Quality',
       lbl_bitrate: 'Bitrate',
       lbl_container: 'Container',
@@ -127,7 +131,11 @@
       params_title: 'Tùy chọn tải',
       tab_video: 'Video',
       tab_audio: 'Âm thanh',
+      tab_subs: 'Phụ đề',
       tab_thumb: 'Ảnh bìa',
+      sub_placeholder: '— Chọn ngôn ngữ —',
+      sub_only_quality: 'Chỉ tải phụ đề',
+      sub_pick_err: 'Vui lòng chọn ngôn ngữ phụ đề',
       lbl_quality: 'Chất lượng',
       lbl_bitrate: 'Bitrate',
       lbl_container: 'Định dạng',
@@ -224,7 +232,13 @@
       state.selects.quality.setLabel(isAudio ? tr('lbl_bitrate') : tr('lbl_quality'));
     }
     if (state.selects.container) state.selects.container.setLabel(tr('lbl_container'));
-    if (state.selects.subLang) state.selects.subLang.setLabel(tr('lbl_sub_lang'));
+    if (state.selects.subLang) {
+      state.selects.subLang.setLabel(tr('lbl_sub_lang'));
+      if (state.options && state.options.sub_langs) {
+        var curSub = state.selects.subLang.getValue();
+        renderSubLangOptions(curSub !== '' ? curSub : (state.config ? state.config.sub_lang_index : 0));
+      }
+    }
     if (state.selects.browser) state.selects.browser.setLabel(tr('lbl_browser'));
     if (state.selects.profile) state.selects.profile.setLabel(tr('lbl_profile'));
     if (typeof urlField !== 'undefined' && urlField) urlField.lift();
@@ -851,9 +865,19 @@
   }
 
   /* ── Helpers for Config & Params ────────────────────────────── */
+  function renderSubLangOptions(selectedVal) {
+    if (!state.options || !state.selects.subLang) return;
+    state.selects.subLang.setOptions(state.options.sub_langs.map(function (s) {
+      if (!s.label) {
+        return { value: s.index, badge: '--', label: tr('sub_placeholder'), color: 'var(--ux-ink-3)' };
+      }
+      return { value: s.index, badge: 'SUB', label: s.label, color: 'linear-gradient(140deg,#6A57F2,#119C72)' };
+    }), selectedVal);
+  }
+
   function updateModeHint() {
     var mode = state.tabGroups.format.getMode();
-    var mTag = mode === 'thumb' ? 'IMG' : (mode === 'audio' ? 'AUD' : 'VID');
+    var mTag = mode === 'thumb' ? 'IMG' : (mode === 'subs' ? 'SUB' : (mode === 'audio' ? 'AUD' : 'VID'));
     var ext = String(state.selects.container.getValue() || 'mp4').toUpperCase();
     $('dlModeHint').textContent = mTag + '/' + ext;
   }
@@ -861,6 +885,7 @@
   function syncFormatSelects(mode, preserveCfg) {
     if (!state.options) return;
     var isThumb = mode === 'thumb';
+    var isSubs = mode === 'subs';
     var qSel = state.selects.quality, cSel = state.selects.container;
     var cfg = state.config || {};
     if (mode === 'video') {
@@ -881,6 +906,13 @@
       cSel.setOptions(state.options.audio_containers.map(function (c) {
         return { value: c, badge: c.toUpperCase(), label: c.toUpperCase(), color: 'linear-gradient(140deg,#D6731E,#D93A55)' };
       }), preserveCfg ? cfg.container : 'mp3');
+    } else if (isSubs) {
+      qSel.setLabel(tr('lbl_quality'));
+      qSel.setOptions([{ value: 0, badge: 'SRT', label: tr('sub_only_quality'), color: 'var(--ux-accent)' }], 0);
+      qSel.setDisabled(true);
+      cSel.setOptions((state.options.sub_containers || ['srt', 'vtt', 'ass', 'lrc']).map(function (c) {
+        return { value: c, badge: c.toUpperCase(), label: c.toUpperCase(), color: 'linear-gradient(140deg,#6A57F2,#119C72)' };
+      }), preserveCfg ? cfg.container : 'srt');
     } else {
       qSel.setLabel(tr('lbl_quality'));
       qSel.setOptions([{ value: 0, badge: 'MAX', label: 'Source max resolution', color: 'var(--ux-mint)' }], 0);
@@ -889,9 +921,10 @@
         return { value: c, badge: c.toUpperCase(), label: c.toUpperCase(), color: 'linear-gradient(140deg,#119C72,#2F8FE0)' };
       }), preserveCfg ? cfg.container : 'jpg');
     }
-    ['lblSubs', 'lblThumb', 'lblMeta'].forEach(function (id) { $(id).classList.toggle('is-disabled', isThumb); });
-    ['chkSubs', 'chkThumb', 'chkMeta'].forEach(function (id) { $(id).disabled = isThumb; });
-    state.selects.subLang.setDisabled(isThumb || !$('chkSubs').checked);
+    var disableChecks = isThumb || isSubs;
+    ['lblSubs', 'lblThumb', 'lblMeta'].forEach(function (id) { $(id).classList.toggle('is-disabled', disableChecks); });
+    ['chkSubs', 'chkThumb', 'chkMeta'].forEach(function (id) { $(id).disabled = disableChecks; });
+    state.selects.subLang.setDisabled(isThumb || (!isSubs && !$('chkSubs').checked));
     updateModeHint();
   }
 
@@ -1140,13 +1173,18 @@
   function enqueueSingle(startNow) {
     var url = $('urlInput').value.trim();
     if (!urlField.check(true)) return;
+    var p = currentParams();
+    if ((p.format_mode === 'subs' || ((p.format_mode === 'video' || p.format_mode === 'audio') && p.chk_subs)) && !p.sub_lang_index) {
+      toast('warn', tr('sub_pick_err'));
+      return;
+    }
     var info = state.scanned && state.scannedUrl === url ? state.scanned : null;
     api('POST', '/api/queue', {
       url: url,
       title: info ? info.title : url,
       duration: info ? info.duration : null,
       thumbnail_url: info ? info.thumbnail_url : null,
-      params: currentParams(),
+      params: p,
       start_immediately: !!startNow,
     }).then(function (data) {
       var added = (data.added || [])[0];
@@ -1345,7 +1383,10 @@
 
   ['chkSubs', 'chkThumb', 'chkMeta', 'chkOverwrite'].forEach(function (id) {
     $(id).addEventListener('change', function () {
-      if (id === 'chkSubs') state.selects.subLang.setDisabled(state.tabGroups.format.getMode() === 'thumb' || !$('chkSubs').checked);
+      if (id === 'chkSubs') {
+        var mode = state.tabGroups.format.getMode();
+        state.selects.subLang.setDisabled(mode === 'thumb' || (mode !== 'subs' && !$('chkSubs').checked));
+      }
       persistConfig();
     });
   });
@@ -1384,9 +1425,7 @@
     $('chkOverwrite').checked = !!state.config.chk_overwrite;
     $('manualProfileInput').value = '';
 
-    state.selects.subLang.setOptions(state.options.sub_langs.map(function (s) {
-      return { value: s.index, badge: 'SUB', label: s.label, color: 'linear-gradient(140deg,#6A57F2,#119C72)' };
-    }), state.config.sub_lang_index);
+    renderSubLangOptions(state.config.sub_lang_index || 0);
 
     var browserColors = {
       firefox: 'linear-gradient(140deg,#F97316,#E11D48)',

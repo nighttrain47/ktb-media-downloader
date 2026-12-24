@@ -7,7 +7,7 @@ Zero extra backend or frontend frameworks — built with Python standard library
 
 ## Features
 
-- **Video, Audio & Thumbnail** downloads from YouTube, playlists, X (Twitter), TikTok, Instagram, and 1000+ sites supported by `yt-dlp`.
+- **Video, Audio, Subtitles (SRT) & Thumbnail** downloads from YouTube, playlists, X (Twitter), TikTok, Instagram, and 1000+ sites supported by `yt-dlp`.
 - **Batch Import & Playlist Picker**: paste multiple URLs at once or selectively enqueue videos from a playlist.
 - **Advanced Cookies (Members-only / Age-restricted)**:
   - `None` (anonymous)

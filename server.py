@@ -239,6 +239,7 @@ class _RequestHandler(BaseHTTPRequestHandler):
                     "sub_langs": [{"index": i, "label": s[0]} for i, s in enumerate(dl.SUB_LANG_PRESETS)],
                     "video_containers": dl.VIDEO_CONTAINERS,
                     "audio_containers": dl.AUDIO_CONTAINERS,
+                    "sub_containers": dl.SUB_CONTAINERS,
                     "thumb_containers": dl.THUMB_CONTAINERS,
                     "browsers": dl.COOKIE_BROWSERS,
                 },

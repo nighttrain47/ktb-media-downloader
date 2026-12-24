@@ -56,15 +56,24 @@ AUDIO_BITRATES: list[tuple[str, str]] = [
 ]
 
 SUB_LANG_PRESETS: list[tuple[str, list[str]]] = [
+    ("", []),
     ("VI + EN", ["vi", "en"]),
-    ("English", ["en"]),
     ("Vietnamese", ["vi"]),
+    ("English", ["en"]),
+    ("Japanese", ["ja"]),
     ("All Available", ["all"]),
 ]
 
 VIDEO_CONTAINERS = ["mp4", "mkv", "webm", "avi", "mov"]
 AUDIO_CONTAINERS = ["mp3", "m4a", "aac", "flac", "wav", "opus", "ogg"]
+SUB_CONTAINERS = ["srt", "vtt", "ass", "lrc"]
 THUMB_CONTAINERS = ["jpg", "png", "webp"]
+
+
+def _resolve_sub_langs(sub_lang_index: int) -> list[str]:
+    if 0 <= sub_lang_index < len(SUB_LANG_PRESETS):
+        return list(SUB_LANG_PRESETS[sub_lang_index][1])
+    return []
 
 _ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 _COOKIE_HEADERS = ("# netscape http cookie file", "# http cookie file")
@@ -471,7 +480,7 @@ class ConfigStore:
             for key, value in updates.items():
                 if key not in self.DEFAULTS:
                     continue
-                if key == "format_mode" and value not in ("video", "audio", "thumb"):
+                if key == "format_mode" and value not in ("video", "audio", "subs", "thumb"):
                     continue
                 if key == "cookies_mode" and value not in ("none", "browser", "file"):
                     continue
@@ -731,8 +740,26 @@ class DownloadManager:
             opts["ffmpeg_location"] = str(Path(ff).parent)
 
         sub_idx = int(merged.get("sub_lang_index") or 0)
-        langs = SUB_LANG_PRESETS[sub_idx][1] if 0 <= sub_idx < len(SUB_LANG_PRESETS) else ["vi", "en"]
+        langs = _resolve_sub_langs(sub_idx)
         opts["postprocessors"] = []
+
+        if mode == "subs":
+            if not langs:
+                raise ValueError("Please select a subtitle language.")
+            ext = str(merged.get("container") or "srt").lower()
+            if ext not in SUB_CONTAINERS:
+                ext = "srt"
+            opts["skip_download"] = True
+            opts["writesubtitles"] = True
+            opts["writeautomaticsub"] = True
+            opts["subtitleslangs"] = langs
+            opts["subtitlesformat"] = f"{ext}/best"
+            opts["postprocessors"].append({
+                "key": "FFmpegSubtitlesConvertor",
+                "format": ext,
+                "when": "before_dl",
+            })
+            return opts
 
         if mode == "audio":
             ext = str(merged.get("container") or "mp3").lower()
@@ -747,6 +774,8 @@ class DownloadManager:
                 "preferredquality": bitrate,
             })
             if merged.get("chk_subs"):
+                if not langs:
+                    raise ValueError("Please select a subtitle language.")
                 opts["writesubtitles"] = True
                 opts["writeautomaticsub"] = True
                 opts["subtitleslangs"] = langs
@@ -764,6 +793,8 @@ class DownloadManager:
             if ext != "webm":
                 opts["merge_output_format"] = ext
             if merged.get("chk_subs"):
+                if not langs:
+                    raise ValueError("Please select a subtitle language.")
                 opts["writesubtitles"] = True
                 opts["writeautomaticsub"] = True
                 opts["subtitleslangs"] = langs
@@ -806,8 +837,12 @@ class DownloadManager:
         cfg = self.config_store.load()
         merged = {**cfg, **{k: v for k, v in (params or {}).items() if v is not None}}
         mode = str(merged.get("format_mode") or "video").lower()
-        mode_tag = "IMG" if mode == "thumb" else ("AUD" if mode == "audio" else "VID")
-        default_ext = "jpg" if mode == "thumb" else ("mp3" if mode == "audio" else "mp4")
+        mode_tag = (
+            "IMG" if mode == "thumb" else ("SUB" if mode == "subs" else ("AUD" if mode == "audio" else "VID"))
+        )
+        default_ext = (
+            "jpg" if mode == "thumb" else ("srt" if mode == "subs" else ("mp3" if mode == "audio" else "mp4"))
+        )
         ext_tag = str(merged.get("container") or default_ext).upper()
         opts_snapshot = self.build_ydl_opts(merged, cookie_opts)
 
@@ -973,7 +1008,15 @@ class DownloadManager:
                 def pp_hook(d: dict[str, Any]) -> None:
                     nonlocal output_path
                     if d.get("status") == "finished":
-                        fp = (d.get("info_dict") or {}).get("filepath")
+                        info_d = d.get("info_dict") or {}
+                        fp = info_d.get("filepath")
+                        if not fp:
+                            req_subs = info_d.get("requested_subtitles") or {}
+                            if isinstance(req_subs, dict):
+                                for sub in req_subs.values():
+                                    if isinstance(sub, dict) and sub.get("filepath"):
+                                        fp = sub["filepath"]
+                                        break
                         if fp:
                             output_path = fp
 
@@ -983,6 +1026,8 @@ class DownloadManager:
                 opts["logger"] = _YtdlpLogger(self._emit_log, item_id)
                 with self._ydl_factory(opts) as ydl:
                     ydl.download([url])
+                if not output_path and opts.get("skip_download") and save_dir:
+                    output_path = save_dir
 
             if cancel_ev.is_set():
                 raise _DownloadCancelled("Download cancelled.")

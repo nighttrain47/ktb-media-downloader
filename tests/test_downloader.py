@@ -320,6 +320,33 @@ class TestConfigStoreAndManager(unittest.TestCase):
             self.assertEqual(len(items), 5)
             self.assertTrue(all(it["status"] == dl.STATUS_CANCELLED for it in items))
 
+    def test_subtitles_default_blank_and_srt_mode(self):
+        self.assertEqual(dl.SUB_LANG_PRESETS[0], ("", []))
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            store = dl.ConfigStore(root / "config.json")
+            self.assertEqual(store.load()["sub_lang_index"], 0)
+            mgr = dl.DownloadManager(store, root / "cookies", ydl_factory=_FakeYDL)
+
+            with self.assertRaises(ValueError):
+                mgr.build_ydl_opts({"format_mode": "subs", "sub_lang_index": 0}, {})
+            with self.assertRaises(ValueError):
+                mgr.build_ydl_opts({"format_mode": "video", "chk_subs": True, "sub_lang_index": 0}, {})
+
+            opts = mgr.build_ydl_opts(
+                {"format_mode": "subs", "sub_lang_index": 2, "container": "srt", "save_path": str(root)},
+                {},
+            )
+            self.assertTrue(opts["skip_download"])
+            self.assertTrue(opts["writesubtitles"])
+            self.assertTrue(opts["writeautomaticsub"])
+            self.assertEqual(opts["subtitleslangs"], ["vi"])
+            self.assertEqual(opts["postprocessors"], [{
+                "key": "FFmpegSubtitlesConvertor",
+                "format": "srt",
+                "when": "before_dl",
+            }])
+
 
 if __name__ == "__main__":
     unittest.main()
