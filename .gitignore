@@ -1,0 +1,21 @@
+# Local secrets & user settings
+cookies/
+config.json
+
+# Local optional binaries (ffmpeg / deno / node)
+bin/
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Agent / workspace tooling & preserved legacy desktop app
+.agents/
+skills-lock.json
+legacy/
+
+# OS junk
+.DS_Store
+Thumbs.db

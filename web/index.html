@@ -1,0 +1,350 @@
+<!doctype html>
+<!--
+  KTB Media Downloader v3.0 — Local Web UI
+  Ported Lucian UX/UI Prompt elements (MIT License (c) 2026 Seokwoooo):
+  #219, #416, #025, #031, #432, #004, #083, #070, #072, #440, #436, #238
+  https://lucianlabs.dev/uxui-prompt/
+-->
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KTB Media Downloader v3.0</title>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/lucian.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="ux">
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">K</div>
+        <div class="brand-text">
+          <h1>KTB Media Downloader</h1>
+          <small>v3.0 · Local yt-dlp &amp; Lucian UX/UI</small>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Lucian UX/UI Prompt #238 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#238 -->
+        <div class="u238" id="envWidget">
+          <button type="button" class="u238-hd" id="envBtn" aria-expanded="false" aria-controls="envPop">
+            <span class="u238-pu" aria-hidden="true"></span>
+            <b id="envLabel">Checking…</b>
+          </button>
+          <div class="u238-pop" id="envPop" role="region" aria-label="Environment health" hidden></div>
+        </div>
+
+        <button type="button" class="lang-btn" id="langToggle" aria-label="Switch language" title="Switch language (EN / VI)">EN</button>
+
+        <!-- Lucian UX/UI Prompt #219 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#219 -->
+        <button type="button" class="u219-tg" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="u219-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></g></svg>
+          <svg class="u219-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A5.6 5.6 0 0 1 6.2 2.5a5.6 5.6 0 1 0 7.3 7.3z" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsing inline alerts (#072) -->
+    <!-- Lucian UX/UI Prompt #072 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#072 -->
+    <ul class="u072-list" id="alertList" aria-label="System alerts"></ul>
+
+    <main class="workspace-grid">
+      <div class="col-main">
+        <!-- Target URL Card -->
+        <section class="card" aria-label="Target URL">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="url_title">Target URL</h2>
+            <span class="card-sub" data-i18n="url_sub">YouTube · Playlist · X · TikTok · 1000+ sites</span>
+          </div>
+          <div class="url-row">
+            <!-- Lucian UX/UI Prompt #025 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#025 -->
+            <div class="u025-f" id="urlField">
+              <div class="u025-box">
+                <input class="u025-in" id="urlInput" type="url" inputmode="url" autocomplete="off" spellcheck="false">
+                <span class="u025-line" aria-hidden="true"><i class="l"></i><i class="g"></i><i class="r"></i></span>
+                <label class="u025-lab" for="urlInput" data-i18n="url_label">Paste video or playlist URL</label>
+                <span class="u025-ok" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 7.3l2.7 2.7L11 4.5"/></svg></span>
+              </div>
+              <div class="u025-help"><span id="urlMsg" aria-live="polite"></span></div>
+            </div>
+            <div class="url-actions">
+              <button type="button" class="btn btn-lg" id="btnPaste" data-i18n="btn_paste">Paste</button>
+              <button type="button" class="btn btn-lg" id="btnBatch" data-i18n="btn_batch">Batch</button>
+              <button type="button" class="btn btn-lg btn-primary" id="btnScan" data-i18n="btn_scan">Scan</button>
+            </div>
+          </div>
+
+          <!-- Telemetry Preview -->
+          <div class="telemetry" id="telemetry">
+            <div class="thumb-box" id="thumbBox">NO SIGNAL</div>
+            <div class="telemetry-info">
+              <p class="telemetry-title" id="previewTitle" data-i18n="preview_empty">Paste a URL and click Scan to inspect metadata</p>
+              <div class="chips">
+                <span class="chip"><strong data-i18n="chip_time">TIME</strong><span id="chipTime">--:--</span></span>
+                <span class="chip"><strong data-i18n="chip_src">SRC</strong><span id="chipSrc">--</span></span>
+                <span class="chip"><strong data-i18n="chip_views">VIEWS</strong><span id="chipViews">--</span></span>
+                <button type="button" class="btn btn-sm" id="btnSaveThumb" data-i18n="btn_save_thumb">Save thumb</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Download Parameters Card -->
+        <section class="card" aria-label="Download Parameters">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="params_title">Parameters</h2>
+            <span class="card-sub" data-i18n="params_sub">Format, quality &amp; post-processing</span>
+          </div>
+
+          <!-- Lucian UX/UI Prompt #416 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#416 -->
+          <div class="u416" id="formatTabs">
+            <div class="u416-tl" role="tablist" aria-label="Format mode">
+              <span class="u416-th" aria-hidden="true"></span>
+              <button class="u416-tab" type="button" role="tab" data-mode="video" aria-selected="true" data-i18n="tab_video">Video</button>
+              <button class="u416-tab" type="button" role="tab" data-mode="audio" aria-selected="false" tabindex="-1" data-i18n="tab_audio">Audio</button>
+              <button class="u416-tab" type="button" role="tab" data-mode="thumb" aria-selected="false" tabindex="-1" data-i18n="tab_thumb">Thumbnail</button>
+            </div>
+          </div>
+
+          <!-- Custom Select Listboxes (#031) -->
+          <div class="select-grid">
+            <div id="selQualityMount"></div>
+            <div id="selContainerMount"></div>
+            <div id="selSubLangMount"></div>
+          </div>
+
+          <div class="checks-row">
+            <label class="chk" id="lblSubs"><input type="checkbox" id="chkSubs"> <span data-i18n="chk_subs">Subtitles</span></label>
+            <label class="chk" id="lblThumb"><input type="checkbox" id="chkThumb"> <span data-i18n="chk_thumb">Embed thumbnail</span></label>
+            <label class="chk" id="lblMeta"><input type="checkbox" id="chkMeta" checked> <span data-i18n="chk_meta">Metadata</span></label>
+            <label class="chk"><input type="checkbox" id="chkOverwrite"> <span data-i18n="chk_overwrite">Overwrite existing</span></label>
+          </div>
+        </section>
+
+        <!-- Output Directory & Actions -->
+        <section class="card" aria-label="Output Directory and Actions">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="dir_title">Output Directory</h2>
+            <span class="card-sub" data-i18n="dir_sub">Where completed files are saved</span>
+          </div>
+          <div class="dir-row">
+            <div class="u025-f" id="dirField">
+              <div class="u025-box">
+                <input class="u025-in" id="dirInput" type="text" autocomplete="off" spellcheck="false">
+                <span class="u025-line" aria-hidden="true"><i class="l"></i><i class="g"></i><i class="r"></i></span>
+                <label class="u025-lab" for="dirInput" data-i18n="dir_label">Save folder path</label>
+              </div>
+            </div>
+            <div class="url-actions">
+              <button type="button" class="btn btn-lg" id="btnBrowse" data-i18n="btn_browse">Browse</button>
+              <button type="button" class="btn btn-lg" id="btnOpenDir" data-i18n="btn_open">Open</button>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" class="btn btn-lg" id="btnAddQueue" data-i18n="btn_add_queue">+ Add to queue</button>
+
+            <!-- Lucian UX/UI Prompt #004 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#004 -->
+            <div class="u004" id="dlCta" data-state="idle">
+              <button class="u004-btn" id="btnDownload" type="button" aria-label="Download target URL">
+                <span class="u004-track" aria-hidden="true"><span class="u004-bar"></span></span>
+                <span class="u004-idle" aria-hidden="true">
+                  <span class="u004-arw"><svg viewBox="0 0 24 24"><g class="u004-a"><path d="M12 4.5v11M7 11l5 5 5-5"/></g><path d="M5 19.5h14"/></svg></span>
+                  <b data-i18n="btn_download">Download</b><small id="dlModeHint">VID/MP4</small>
+                </span>
+                <span class="u004-run" aria-hidden="true"><b class="u004-pct">0%</b><small class="u004-eta">Starting…</small></span>
+                <span class="u004-ok" aria-hidden="true"><i><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></i><span data-i18n="dl_saved">Saved</span></span>
+              </button>
+              <span class="u004-live" id="dlLive" aria-live="polite"></span>
+            </div>
+
+            <button type="button" class="btn btn-lg btn-ink" id="btnStartQueue" data-i18n="btn_start_queue">Start queue</button>
+            <button type="button" class="btn btn-lg btn-danger" id="btnClearQueue" data-i18n="btn_clear">Clear</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-side">
+        <!-- Advanced Cookies Card -->
+        <section class="card" aria-label="Cookies Authentication">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="cookies_title">Cookies (Members / Age)</h2>
+            <span class="card-sub" data-i18n="cookies_sub">Browser profile or Netscape .txt</span>
+          </div>
+
+          <div class="u416" id="cookieTabs">
+            <div class="u416-tl" role="tablist" aria-label="Cookie source">
+              <span class="u416-th" aria-hidden="true"></span>
+              <button class="u416-tab" type="button" role="tab" data-mode="none" aria-selected="true" data-i18n="cookie_none">None</button>
+              <button class="u416-tab" type="button" role="tab" data-mode="browser" aria-selected="false" tabindex="-1" data-i18n="cookie_browser">Browser</button>
+              <button class="u416-tab" type="button" role="tab" data-mode="file" aria-selected="false" tabindex="-1">cookies.txt</button>
+            </div>
+          </div>
+
+          <div class="cookie-pane" id="cookiePaneNone">
+            <p class="helper-note" data-i18n="cookie_none_note">Anonymous mode. Works for public videos; switch to Browser or cookies.txt for members-only or age-restricted content.</p>
+          </div>
+
+          <div class="cookie-pane" id="cookiePaneBrowser" hidden>
+            <div class="cookie-grid">
+              <div id="selBrowserMount"></div>
+              <div id="selProfileMount"></div>
+            </div>
+            <div class="manual-profile" style="margin-top:10px">
+              <label for="manualProfileInput" data-i18n="cookie_custom_profile">Custom profile name (optional)</label>
+              <input id="manualProfileInput" type="text" data-i18n-ph="cookie_custom_ph" placeholder="Leave blank for selected profile">
+            </div>
+            <p class="helper-note" id="chromiumHint" style="margin-top:8px" data-i18n="cookie_chromium_hint" hidden>
+              Chrome/Edge/Brave on Windows lock cookies while running and use App-Bound Encryption. Prefer Firefox or export a cookies.txt file if extraction fails.
+            </p>
+          </div>
+
+          <div class="cookie-pane" id="cookiePaneFile" hidden>
+            <div class="cookie-active-bar" id="cookieActiveBar" hidden>
+              <b id="cookieFileName">cookies.txt</b>
+              <span id="cookieFileMeta">0 cookies</span>
+              <button type="button" class="btn btn-sm btn-danger" id="btnRemoveCookie" data-i18n="btn_remove">Remove</button>
+            </div>
+
+            <!-- Lucian UX/UI Prompt #432 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#432 -->
+            <div class="u432" id="cookieDrop" style="margin-top:10px">
+              <div class="u432-dz" id="cookieDz" tabindex="0" role="button" aria-label="Upload cookies.txt file">
+                <div class="u432-idle">
+                  <span class="u432-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 9.5 12 4.5l5 5"/><path d="M5 15v2.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V15"/></svg></span>
+                  <b data-i18n="cookie_drop_idle">Drop cookies.txt here</b><b aria-hidden="true" data-i18n="cookie_drop_hover">Release to upload</b>
+                  <small><span data-i18n="cookie_drop_hint">or click to browse · Netscape format, max 5 MB</span></small>
+                </div>
+                <div class="u432-up" aria-hidden="true">
+                  <div class="u432-st">
+                    <svg class="u432-ring" viewBox="0 0 100 100"><circle class="tk" cx="50" cy="50" r="46"/><circle class="pg" cx="50" cy="50" r="46"/></svg>
+                    <svg class="u432-doc" viewBox="0 0 50 62"><path class="pp" d="M6 1h26l15 15v39a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V7a6 6 0 0 1 6-6z"/><path class="fd" d="M32 1v10a5 5 0 0 0 5 5h10z"/><rect class="ln" x="9" y="22" width="24" height="3" rx="1.5"/><rect class="ln" x="9" y="29" width="30" height="3" rx="1.5"/><rect class="tg" x="-4" y="40" width="28" height="14" rx="3.5"/><text x="10" y="50" text-anchor="middle">TXT</text></svg>
+                    <span class="u432-ok"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                  </div>
+                  <p class="u432-nm" id="cookieUploadName"></p>
+                </div>
+                <input class="u432-file" id="cookieFileInput" type="file" accept=".txt,text/plain" tabindex="-1" aria-hidden="true">
+              </div>
+              <p class="u432-live" id="cookieUploadLive" role="status"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Queue Progress & Log Card (#083 + #440) -->
+        <section class="card" aria-label="Download Queue">
+          <!-- Lucian UX/UI Prompt #083 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#083 -->
+          <div class="u083" id="queueMonitor">
+            <div class="u083-h">
+              <h2 class="card-title" data-i18n="queue_title">Queue &amp; Activity</h2>
+              <span class="u083-pill" id="queuePill" role="status" aria-live="polite" style="--c:var(--ux-ink-3)">Idle</span>
+            </div>
+            <div class="u083-trk" id="queueTrack" role="progressbar" aria-label="Overall queue progress" aria-valuemin="0" aria-valuemax="100">
+              <span class="u083-seg a" aria-hidden="true"></span>
+              <span class="u083-seg b" aria-hidden="true"></span>
+              <span class="u083-fill" id="queueFill" aria-hidden="true"></span>
+            </div>
+            <div class="u083-meta">
+              <span id="queueMetaLeft">0 targets</span>
+              <span id="queueMetaRight"></span>
+            </div>
+
+            <!-- Lucian UX/UI Prompt #440 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#440 -->
+            <div class="u440" id="emptyState">
+              <svg class="u440-il" viewBox="0 0 160 120" aria-hidden="true">
+                <ellipse class="sh" cx="80" cy="116" rx="50" ry="5"/>
+                <path class="sp" d="M138 22l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z"/>
+                <path class="sp" d="M20 40l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z"/>
+                <path class="sp" d="M128 70l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>
+                <g class="fol">
+                  <path class="bk" d="M28 34a8 8 0 0 1 8-8h22a6 6 0 0 1 4.6 2.2l4.6 5.8H124a8 8 0 0 1 8 8v58a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8z"/>
+                  <path class="fr" d="M22 56a8 8 0 0 1 8-8h100a8 8 0 0 1 8 8.6l-4.4 44a8 8 0 0 1-8 7.4H34.4a8 8 0 0 1-8-7.4z"/>
+                  <path class="fh" d="M30 48h100a8 8 0 0 1 8 8.6l-.3 3H22.1l-.1-3.6A8 8 0 0 1 30 48z"/>
+                </g>
+              </svg>
+              <b class="u440-h" data-i18n="empty_title">Queue is empty</b>
+              <p class="u440-sub" data-i18n="empty_sub">Paste a link above or import multiple URLs in one batch.</p>
+              <button type="button" class="u440-go" id="btnEmptyBatch">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span data-i18n="empty_cta">Import URLs</span>
+              </button>
+            </div>
+
+            <div class="queue-list" id="queueList"></div>
+
+            <div class="card-head" style="margin-top:6px">
+              <span class="card-sub" style="font-weight:700" data-i18n="log_title">Live log</span>
+              <button type="button" class="btn btn-sm" id="btnClearLog" data-i18n="btn_clear_log">Clear log</button>
+            </div>
+            <ol class="u083-log" id="logList" aria-label="Activity log"></ol>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-foot" data-i18n="footer_note">
+      Bound locally to 127.0.0.1 · UI elements by Lucian UX/UI Prompt (MIT) · Powered by yt-dlp &amp; FFmpeg
+    </footer>
+  </div>
+
+  <!-- Batch URL Modal -->
+  <div class="modal-backdrop" id="batchModal" hidden role="dialog" aria-modal="true" aria-labelledby="batchTitle">
+    <div class="modal">
+      <h2 id="batchTitle" data-i18n="batch_title">Batch URL Import</h2>
+      <p class="helper-note" data-i18n="batch_hint">Paste one http:// or https:// URL per line. Duplicates are removed automatically.</p>
+      <textarea id="batchTextarea" placeholder="https://www.youtube.com/watch?v=...&#10;https://x.com/.../status/..."></textarea>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnBatchCancel" data-i18n="btn_cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnBatchSubmit" data-i18n="batch_submit">Add URLs to queue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Playlist Picker Modal -->
+  <div class="modal-backdrop" id="playlistModal" hidden role="dialog" aria-modal="true" aria-labelledby="playlistTitle">
+    <div class="modal">
+      <div class="card-head">
+        <h2 id="playlistTitle" data-i18n="pl_title">Playlist Detected</h2>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn btn-sm" id="btnPlAll" data-i18n="pl_all">Select all</button>
+          <button type="button" class="btn btn-sm" id="btnPlNone" data-i18n="pl_none">None</button>
+        </div>
+      </div>
+      <div class="pl-list" id="plList"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="btnPlCancel" data-i18n="btn_cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnPlAdd" data-i18n="pl_add">Add selected</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lucian UX/UI Prompt #436 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#436 -->
+  <div class="u436-backdrop" id="confirmBackdrop" hidden>
+    <div class="u436" id="confirmRoot">
+      <div class="u436-d" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc" tabindex="-1">
+        <div class="u436-ic" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <defs><clipPath id="u436clip"><rect x="-10" y="-30" width="52" height="40.5"/></clipPath></defs>
+            <g clip-path="url(#u436clip)"><g class="doc"><path d="M12.5 -1.5h5l3 3v8h-8z"/><path d="M14.5 3.5h3.5M14.5 6h3.5" stroke-width="1.2"/></g></g>
+            <g class="lid"><path d="M5.5 9.5h21"/><path d="M12.5 9V7a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 19.5 7v2"/></g>
+            <g class="bd"><path d="M8 10.5l1.3 14.6a2.4 2.4 0 0 0 2.4 2.2h8.6a2.4 2.4 0 0 0 2.4-2.2L24 10.5"/><path d="M13.5 15v7.5M18.5 15v7.5"/></g>
+          </svg>
+        </div>
+        <h3 id="confirmTitle">Confirm delete?</h3>
+        <p id="confirmDesc">This action cannot be undone.</p>
+        <div class="u436-bs">
+          <button type="button" class="u436-no" id="confirmNo">Cancel</button>
+          <button type="button" class="u436-ok" id="confirmYes">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lucian UX/UI Prompt #070 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#070 -->
+  <div class="u070-zone" id="toastZone" role="region" aria-label="Notifications" tabindex="-1">
+    <div class="u070-live" id="toastLive" aria-live="polite"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
