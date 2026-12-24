@@ -299,6 +299,27 @@ class TestConfigStoreAndManager(unittest.TestCase):
 
             self.assertFalse(mgr.delete_cookie_file()["present"])
 
+    def test_manager_stop_all_aborts_active_and_pending(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            store = dl.ConfigStore(root / "config.json")
+            _FakeYDL.info_response = None
+            _FakeYDL.should_fail = False
+            _FakeYDL.delay = 0.25
+            mgr = dl.DownloadManager(store, root / "cookies", ydl_factory=_FakeYDL, max_concurrent=2)
+
+            for i in range(5):
+                mgr.enqueue(f"https://example.com/pl{i}", title=f"PL{i}", params={"save_path": str(root / "dl")})
+            mgr.start_queue()
+            time.sleep(0.05)
+
+            stopped = mgr.stop_all()
+            mgr.wait_all(timeout=5.0)
+            items = mgr.list_items()
+            self.assertEqual(stopped, 5)
+            self.assertEqual(len(items), 5)
+            self.assertTrue(all(it["status"] == dl.STATUS_CANCELLED for it in items))
+
 
 if __name__ == "__main__":
     unittest.main()

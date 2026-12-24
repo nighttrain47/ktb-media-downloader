@@ -1055,6 +1055,24 @@ class DownloadManager:
         self.start_queue()
         return snap
 
+    def stop_all(self) -> int:
+        updated: list[dict[str, Any]] = []
+        with self._lock:
+            for ev in self._cancel_flags.values():
+                ev.set()
+            for item in self._items.values():
+                if item["status"] in (STATUS_PENDING, STATUS_DOWNLOADING, STATUS_PROCESSING):
+                    item["status"] = STATUS_CANCELLED
+                    item["progress"] = 0
+                    item["speed"] = ""
+                    item["eta"] = ""
+                    updated.append(copy.deepcopy(item))
+        for snap in updated:
+            self._emit("queue_update", snap)
+        if updated:
+            self._emit_log("", f"[ABT] Stopped {len(updated)} target(s)", level="warn")
+        return len(updated)
+
     def retry_item(self, item_id: str) -> dict[str, Any] | None:
         with self._lock:
             item = self._items.get(item_id)

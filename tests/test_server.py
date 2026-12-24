@@ -209,6 +209,27 @@ class TestServerAPI(unittest.TestCase):
         st, _ = self._req("DELETE", f"/api/queue/{iid2}")
         self.assertEqual(st, 200)
 
+    def test_stop_all_endpoint(self):
+        orig_delay = _MockYDL.delay
+        _MockYDL.delay = 0.25
+        try:
+            st, _ = self._req("POST", "/api/queue", {
+                "items": [{"url": f"https://www.youtube.com/watch?v=s{i}"} for i in range(4)],
+                "params": {"save_path": str(self.root / "dl")},
+                "start_immediately": True,
+            })
+            self.assertEqual(st, 201)
+            time.sleep(0.05)
+            st, raw = self._req("POST", "/api/queue/stop")
+            self.assertEqual(st, 200)
+            data = json.loads(raw)
+            self.assertGreaterEqual(data["stopped"], 2)
+            self.manager.wait_all(timeout=5.0)
+            items = self.manager.list_items()
+            self.assertTrue(all(it["status"] == dl.STATUS_CANCELLED for it in items))
+        finally:
+            _MockYDL.delay = orig_delay
+
 
 if __name__ == "__main__":
     unittest.main()

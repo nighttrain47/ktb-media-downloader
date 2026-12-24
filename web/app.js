@@ -64,6 +64,9 @@
       btn_download: 'Download',
       dl_saved: 'Saved',
       btn_start_queue: 'Start queue',
+      btn_stop_all: 'Stop all',
+      stopped_title: 'Stopped all',
+      stopped_sub: 'target(s) cancelled',
       btn_clear: 'Clear',
       cookies_title: 'Cookies',
       cookies_sub: 'Browser profile or Netscape .txt',
@@ -143,6 +146,9 @@
       btn_download: 'Tải ngay',
       dl_saved: 'Đã lưu',
       btn_start_queue: 'Chạy hàng đợi',
+      btn_stop_all: 'Dừng tất cả',
+      stopped_title: 'Đã dừng hàng loạt',
+      stopped_sub: 'mục đã hủy',
       btn_clear: 'Dọn',
       cookies_title: 'Cookies',
       cookies_sub: 'Hồ sơ trình duyệt hoặc file Netscape .txt',
@@ -792,6 +798,8 @@
 
     // Update #083 aggregate bar
     var mon = $('queueMonitor'), pill = $('queuePill'), fill = $('queueFill');
+    var stopBtn = $('btnStopAll');
+    if (stopBtn) stopBtn.disabled = (active === 0 && !hasPending);
     var agg = items.length ? Math.round(totalPct / items.length) : 0;
     mon.classList.remove('is-queue', 'is-det', 'is-done', 'is-active');
     if (!items.length) {
@@ -1310,6 +1318,13 @@
     api('POST', '/api/queue/start').then(function (d) {
       toast(d.started ? 'info' : 'warn', d.started ? 'Queue started' : 'Nothing to start', d.started ? d.started + ' active' : 'No standby targets');
     }).catch(function (e) { toast('err', 'Start failed', e.message); });
+  });
+  $('btnStopAll').addEventListener('click', function () {
+    api('POST', '/api/queue/stop').then(function (d) {
+      state.primaryJobId = null;
+      $('dlCta').dataset.state = 'idle';
+      if (d.stopped > 0) toast('warn', tr('stopped_title'), d.stopped + ' ' + tr('stopped_sub'));
+    }).catch(function (e) { toast('err', 'Stop failed', e.message); });
   });
   $('btnClearQueue').addEventListener('click', function () {
     var fin = Array.from(state.items.values()).filter(function (i) { return i.status === 'done' || i.status === 'error' || i.status === 'cancelled'; });

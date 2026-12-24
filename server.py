@@ -329,6 +329,11 @@ class _RequestHandler(BaseHTTPRequestHandler):
                 self._send_json({"started": started, "items": self.server.manager.list_items()})
                 return
 
+            if path == "/api/queue/stop":
+                stopped = self.server.manager.stop_all()
+                self._send_json({"stopped": stopped, "items": self.server.manager.list_items()})
+                return
+
             if path == "/api/queue/clear":
                 cleared = self.server.manager.clear_finished()
                 self._send_json({"cleared": cleared, "items": self.server.manager.list_items()})
