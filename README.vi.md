@@ -13,8 +13,8 @@ Không cài thêm framework backend hay frontend — backend chỉ dùng thư vi
   - `Không` (ẩn danh)
   - `Trình duyệt + Hồ sơ` (tự động phát hiện profile trên Windows cho Firefox, Chrome, Edge, Brave)
   - Kéo thả / tải lên file `cookies.txt` (kiểm tra chuẩn Netscape, tối đa 5 MB, lưu cục bộ trong `cookies/`)
-- **Song ngữ Anh / Việt (EN / VI)** + **Giao diện Sáng / Tối** với hiệu ứng chuyển cảnh lan tròn, tương thích di động (375px), điều hướng bàn phím và hỗ trợ `prefers-reduced-motion`.
-- **Hàng đợi & Nhật ký trực tiếp**: tải song song (`MAX_CONCURRENT = 2`), tiến độ SSE thời gian thực, hủy / thử lại / dọn mục đã xong và nút kiểm tra sức khỏe môi trường (`yt-dlp`, `yt-dlp-ejs`, `FFmpeg`, JS runtime).
+- **Song ngữ Anh / Việt (EN / VI)** + **Giao diện Sáng / Tối**: chọn **English** hoặc **Tiếng Việt** ngay lần đầu mở và đổi bất cứ lúc nào bằng nút `EN / VI` trên header, có hiệu ứng chuyển cảnh lan tròn, tương thích di động (375px), điều hướng bàn phím và hỗ trợ `prefers-reduced-motion`.
+- **Hàng đợi & Nhật ký trực tiếp**: tải song song (`MAX_CONCURRENT = 2`), tiến độ SSE thời gian thực, **Dừng tất cả** (hủy toàn bộ mục đang tải và đang chờ chỉ với 1 lần bấm), hủy / thử lại / dọn mục đã xong và nút kiểm tra sức khỏe môi trường (`yt-dlp`, `yt-dlp-ejs`, `FFmpeg`, JS runtime).
 - **Hỗ trợ thư mục `bin/` cục bộ**: có thể đặt sẵn `ffmpeg.exe` và `deno.exe`/`node.exe` trong thư mục `bin/` nếu không muốn chỉnh `PATH`.
 - **Sẵn sàng giải YouTube EJS**: tự động bật `deno`, `node`, `bun`, `quickjs`.
 
@@ -61,8 +61,8 @@ Bao gồm unit test offline (`tests/test_downloader.py`) và test tích hợp AP
 ## Bảo mật & Quyền riêng tư
 
 - Server **chỉ lắng nghe trên `127.0.0.1`** — không mở ra mạng LAN hay Internet.
+- Cookie và cấu hình chỉ được lưu cục bộ trên máy của bạn.
 - Không triển khai công khai lên VPS/server dùng chung.
-- `cookies/` và `config.json` đã được chặn trong `.gitignore` để không bao giờ lộ cấu hình cá nhân hoặc phiên đăng nhập.
 
 ## Bản quyền & Ghi nhận
 

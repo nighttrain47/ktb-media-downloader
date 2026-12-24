@@ -13,8 +13,8 @@ Zero extra backend or frontend frameworks — built with Python standard library
   - `None` (anonymous)
   - `Browser + Profile` (auto-detects Windows profiles for Firefox, Chrome, Edge, and Brave)
   - `cookies.txt` drag-and-drop upload (Netscape format validated, ≤ 5 MB, stored locally in `cookies/`)
-- **Bilingual UI (EN / VI)** + **Light / Dark theme** with circular-reveal transition, responsive down to 375px mobile width, keyboard navigation, and `prefers-reduced-motion` support.
-- **Live Queue & Logs**: concurrent downloads (`MAX_CONCURRENT = 2`), real-time SSE progress, cancel/retry/clear controls, and environment health indicator (`yt-dlp`, `yt-dlp-ejs`, `FFmpeg`, JS runtime).
+- **Bilingual UI (EN / VI)** + **Light / Dark theme**: choose **English** or **Tiếng Việt** on first launch and switch anytime via `EN / VI` in the header, with circular-reveal theme transition, responsive down to 375px mobile width, keyboard navigation, and `prefers-reduced-motion` support.
+- **Live Queue & Logs**: concurrent downloads (`MAX_CONCURRENT = 2`), real-time SSE progress, **Stop all** (halt all active and pending items in one click), cancel/retry/clear controls, and environment health indicator (`yt-dlp`, `yt-dlp-ejs`, `FFmpeg`, JS runtime).
 - **Local `bin/` Support**: optionally place `ffmpeg.exe` and `deno.exe`/`node.exe` inside a local `bin/` folder instead of editing system `PATH`.
 - **YouTube EJS Ready**: enables `deno`, `node`, `bun`, and `quickjs` automatically to solve player challenges.
 
@@ -61,8 +61,8 @@ Includes offline unit tests (`tests/test_downloader.py`) and local HTTP/SSE/secu
 ## Security & Privacy Notes
 
 - The server binds **strictly to `127.0.0.1`** — it is not exposed to your LAN or the internet.
+- Your cookies and settings stay strictly on your local disk.
 - Do not host this app publicly (it reads local browser cookies and opens local folders).
-- `cookies/` and `config.json` are excluded in `.gitignore` so personal settings and login sessions are never committed.
 
 ## Credits & License
 
